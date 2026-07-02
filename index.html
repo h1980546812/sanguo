@@ -1,0 +1,2689 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>三国演义全人物星图</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #03050d;
+      --panel: rgba(8, 14, 30, 0.72);
+      --panel-strong: rgba(11, 19, 39, 0.9);
+      --line: rgba(175, 202, 255, 0.18);
+      --text: #f4f7ff;
+      --muted: #9aa8c7;
+      --soft: rgba(255, 255, 255, 0.08);
+      --wei: #7fb2ff;
+      --shu: #67e58f;
+      --wu: #f6c451;
+      --qun: #ff7393;
+      --han: #caa7ff;
+      --focus: #fff5bb;
+      font-family: Inter, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    body {
+      letter-spacing: 0;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 7px;
+      min-height: 36px;
+      padding: 0 12px;
+      cursor: pointer;
+      transition: border-color 160ms ease, background 160ms ease, color 160ms ease, transform 160ms ease;
+      white-space: nowrap;
+    }
+
+    button:hover,
+    button.is-active {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 245, 187, 0.55);
+      color: #fff6bf;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    #space {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      cursor: grab;
+      background: radial-gradient(circle at 50% 42%, rgba(55, 69, 116, 0.38), transparent 32%),
+        radial-gradient(circle at 18% 70%, rgba(95, 33, 70, 0.28), transparent 28%),
+        radial-gradient(circle at 80% 22%, rgba(31, 101, 89, 0.2), transparent 24%),
+        #03050d;
+    }
+
+    #space.is-dragging {
+      cursor: grabbing;
+    }
+
+    .app-shell {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .topbar,
+    .filter-panel,
+    .detail-panel,
+    .bottom-panel {
+      pointer-events: auto;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--line);
+      box-shadow: 0 18px 60px rgba(0, 0, 0, 0.32);
+    }
+
+    .topbar {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      right: 376px;
+      z-index: 6;
+      min-height: 68px;
+      display: grid;
+      grid-template-columns: minmax(210px, 0.8fr) minmax(240px, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      padding: 12px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, rgba(8, 14, 30, 0.86), rgba(8, 14, 30, 0.58));
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      flex: 0 0 38px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 52% 50%, #fff8c9 0 10%, rgba(255, 248, 201, 0.2) 11% 20%, transparent 21%),
+        conic-gradient(from 15deg, var(--wei), var(--shu), var(--wu), var(--qun), var(--han), var(--wei));
+      box-shadow: 0 0 24px rgba(255, 245, 187, 0.45);
+    }
+
+    .brand-title {
+      min-width: 0;
+    }
+
+    .brand-title strong {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 18px;
+      line-height: 1.2;
+    }
+
+    .brand-title span {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .search-wrap {
+      position: relative;
+      min-width: 0;
+    }
+
+    .search-wrap input {
+      width: 100%;
+      min-height: 42px;
+      padding: 0 14px;
+      color: var(--text);
+      background: rgba(4, 8, 19, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 7px;
+      outline: none;
+    }
+
+    .search-wrap input:focus {
+      border-color: rgba(255, 245, 187, 0.55);
+      box-shadow: 0 0 0 3px rgba(255, 245, 187, 0.1);
+    }
+
+    .search-results {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      right: 0;
+      max-height: min(420px, 56vh);
+      overflow: auto;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: rgba(7, 13, 29, 0.96);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .search-results[hidden] {
+      display: none;
+    }
+
+    .result-item {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      text-align: left;
+      white-space: normal;
+    }
+
+    .result-item + .result-item {
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .result-name {
+      min-width: 0;
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .result-meta {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 12px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .result-badge,
+    .node-badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 0 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #dfe7ff;
+      font-size: 12px;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .filter-panel {
+      position: absolute;
+      top: 98px;
+      left: 16px;
+      z-index: 5;
+      width: min(920px, calc(100vw - 408px));
+      display: grid;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 8px;
+      background: rgba(7, 13, 29, 0.64);
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .filter-label {
+      flex: 0 0 auto;
+      color: var(--muted);
+      font-size: 12px;
+      width: 38px;
+    }
+
+    .chip {
+      min-height: 30px;
+      padding: 0 10px;
+      font-size: 13px;
+    }
+
+    .detail-panel {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      bottom: 118px;
+      z-index: 4;
+      width: 344px;
+      display: flex;
+      flex-direction: column;
+      border-radius: 8px;
+      background: linear-gradient(180deg, rgba(10, 18, 38, 0.88), rgba(6, 10, 22, 0.82));
+      overflow: hidden;
+    }
+
+    .detail-head {
+      padding: 18px 18px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .detail-kicker {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .color-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 12px currentColor;
+    }
+
+    .detail-head h2 {
+      margin: 10px 0 4px;
+      font-size: 28px;
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+
+    .detail-alias {
+      color: #d7def3;
+      font-size: 13px;
+    }
+
+    .detail-body {
+      flex: 1;
+      overflow: auto;
+      padding: 16px 18px 18px;
+    }
+
+    .info-grid {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .info-row {
+      display: grid;
+      grid-template-columns: 64px 1fr;
+      gap: 10px;
+      align-items: start;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .info-row dt {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .info-row dd {
+      margin: 0;
+      color: #eef3ff;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .detail-body h3 {
+      margin: 18px 0 10px;
+      font-size: 14px;
+      letter-spacing: 0;
+    }
+
+    .event-list,
+    .relation-list {
+      display: grid;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .event-list li,
+    .relation-list li {
+      padding: 10px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.06);
+      color: #dce4f7;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .relation-list button {
+      width: 100%;
+      display: block;
+      padding: 0;
+      min-height: 0;
+      border: 0;
+      background: transparent;
+      text-align: left;
+      white-space: normal;
+      color: inherit;
+    }
+
+    .relation-title {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+      color: #fff2ba;
+      font-weight: 700;
+    }
+
+    .relation-title span:last-child {
+      color: var(--muted);
+      font-weight: 500;
+      flex: 0 0 auto;
+    }
+
+    .empty-state {
+      display: grid;
+      place-items: center;
+      min-height: 100%;
+      padding: 24px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.7;
+    }
+
+    .bottom-panel {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 16px;
+      z-index: 4;
+      min-height: 84px;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 12px;
+      align-items: center;
+      padding: 12px;
+      border-radius: 8px;
+      background: rgba(7, 13, 29, 0.72);
+    }
+
+    .bottom-title {
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .important-list {
+      display: flex;
+      gap: 8px;
+      min-width: 0;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: thin;
+    }
+
+    .node-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .node-pill strong {
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .node-pill span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .stats {
+      position: absolute;
+      left: 18px;
+      bottom: 112px;
+      display: flex;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      pointer-events: none;
+    }
+
+    .stats span {
+      min-height: 26px;
+      display: inline-flex;
+      align-items: center;
+      padding: 0 9px;
+      border-radius: 999px;
+      background: rgba(4, 8, 19, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+    }
+
+    @media (max-width: 1100px) {
+      .topbar {
+        right: 16px;
+        grid-template-columns: 1fr;
+      }
+
+      .actions {
+        justify-content: flex-start;
+        overflow-x: auto;
+        padding-bottom: 2px;
+      }
+
+      .filter-panel {
+        top: 188px;
+        width: calc(100vw - 32px);
+      }
+
+      .detail-panel {
+        top: auto;
+        left: 16px;
+        right: 16px;
+        bottom: 112px;
+        width: auto;
+        max-height: 44vh;
+      }
+
+      .stats {
+        display: none;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .topbar {
+        top: 10px;
+        left: 10px;
+        right: 10px;
+        padding: 10px;
+        gap: 10px;
+      }
+
+      .brand-mark {
+        width: 32px;
+        height: 32px;
+        flex-basis: 32px;
+      }
+
+      .brand-title strong {
+        font-size: 16px;
+      }
+
+      .filter-panel {
+        top: 194px;
+        left: 10px;
+        width: calc(100vw - 20px);
+        max-height: 124px;
+        overflow: auto;
+      }
+
+      .filter-group {
+        align-items: flex-start;
+      }
+
+      .filter-label {
+        width: 32px;
+        padding-top: 7px;
+      }
+
+      .detail-panel {
+        left: 10px;
+        right: 10px;
+        bottom: 92px;
+        max-height: 42vh;
+      }
+
+      .detail-head {
+        padding: 14px 14px 10px;
+      }
+
+      .detail-head h2 {
+        font-size: 23px;
+      }
+
+      .detail-body {
+        padding: 12px 14px 14px;
+      }
+
+      .bottom-panel {
+        left: 10px;
+        right: 10px;
+        bottom: 10px;
+        min-height: 70px;
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .bottom-title {
+        display: none;
+      }
+
+      .node-pill {
+        min-height: 36px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="space" aria-label="三国人物关系星图"></canvas>
+
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div class="brand-title">
+          <strong>三国演义全人物星图</strong>
+          <span>人物、阵营、战役与旧盟</span>
+        </div>
+      </div>
+
+      <div class="search-wrap">
+        <input id="searchInput" type="search" autocomplete="off" placeholder="搜索姓名、绰号、官职、阵营、身份" />
+        <div id="searchResults" class="search-results" hidden></div>
+      </div>
+
+      <div class="actions" aria-label="星图控制">
+        <button id="showAllBtn" type="button">显示全部</button>
+        <button id="rotateBtn" type="button" class="is-active">停止旋转</button>
+        <button id="dragModeBtn" type="button">移动视图</button>
+        <button id="layoutBtn" type="button">分层布局</button>
+      </div>
+    </header>
+
+    <section class="filter-panel" aria-label="分类筛选">
+      <div class="filter-group" data-filter-group="category">
+        <span class="filter-label">阵营</span>
+        <button class="chip is-active" type="button" data-filter-value="all">全部</button>
+        <button class="chip" type="button" data-filter-value="魏">魏</button>
+        <button class="chip" type="button" data-filter-value="蜀">蜀</button>
+        <button class="chip" type="button" data-filter-value="吴">吴</button>
+        <button class="chip" type="button" data-filter-value="群雄">群雄</button>
+        <button class="chip" type="button" data-filter-value="汉室">汉室</button>
+      </div>
+      <div class="filter-group" data-filter-group="role">
+        <span class="filter-label">身份</span>
+        <button class="chip is-active" type="button" data-filter-value="all">全部</button>
+        <button class="chip" type="button" data-filter-value="君主">君主</button>
+        <button class="chip" type="button" data-filter-value="武将">武将</button>
+        <button class="chip" type="button" data-filter-value="文将">文将</button>
+        <button class="chip" type="button" data-filter-value="谋士">谋士</button>
+        <button class="chip" type="button" data-filter-value="宗室">宗室</button>
+        <button class="chip" type="button" data-filter-value="女性">女性</button>
+        <button class="chip" type="button" data-filter-value="方士">方士</button>
+      </div>
+      <div class="filter-group" data-filter-group="level">
+        <span class="filter-label">层级</span>
+        <button class="chip is-active" type="button" data-filter-value="all">全部</button>
+        <button class="chip" type="button" data-filter-value="核心">核心</button>
+        <button class="chip" type="button" data-filter-value="主要">主要</button>
+        <button class="chip" type="button" data-filter-value="重要">重要</button>
+        <button class="chip" type="button" data-filter-value="次要">次要</button>
+      </div>
+    </section>
+
+    <aside id="detailPanel" class="detail-panel" aria-live="polite"></aside>
+
+    <div class="stats" aria-hidden="true">
+      <span id="nodeCount"></span>
+      <span id="edgeCount"></span>
+    </div>
+
+    <footer class="bottom-panel">
+      <div class="bottom-title">关系最多 / 核心星辰</div>
+      <div id="importantList" class="important-list"></div>
+    </footer>
+  </main>
+
+  <script>
+    const graphData = {
+      nodes: [
+        {
+          id: "caocao",
+          name: "曹操",
+          alias: ["孟德", "阿瞒", "魏武帝"],
+          category: "魏",
+          level: "核心",
+          role: "君主",
+          office: "丞相、魏王",
+          events: ["挟天子以令诸侯", "官渡之战击败袁绍", "赤壁之战受挫"],
+          bio: "东汉末年权臣与魏国奠基者，兼具政治、军事、文学才能，是三国格局中最强的枢纽人物之一。"
+        },
+        {
+          id: "caopi",
+          name: "曹丕",
+          alias: ["子桓", "魏文帝"],
+          category: "魏",
+          level: "主要",
+          role: "君主",
+          office: "魏王、魏文帝",
+          events: ["继承魏王", "接受汉献帝禅让", "建立曹魏"],
+          bio: "曹操之子，结束东汉名义统治，称帝建立曹魏。"
+        },
+        {
+          id: "caozhi",
+          name: "曹植",
+          alias: ["子建", "陈思王"],
+          category: "魏",
+          level: "重要",
+          role: "文将",
+          office: "陈王",
+          events: ["夺嫡失利", "七步成诗"],
+          bio: "曹操之子，以才情闻名，与曹丕的继承之争成为曹魏内部的重要支线。"
+        },
+        {
+          id: "caorui",
+          name: "曹叡",
+          alias: ["元仲", "魏明帝"],
+          category: "魏",
+          level: "重要",
+          role: "君主",
+          office: "魏明帝",
+          events: ["抵御诸葛亮北伐", "任用司马懿"],
+          bio: "曹魏第二位皇帝，在位期间多次应对蜀汉北伐。"
+        },
+        {
+          id: "caoren",
+          name: "曹仁",
+          alias: ["子孝"],
+          category: "魏",
+          level: "主要",
+          role: "武将",
+          office: "大司马",
+          events: ["镇守江陵", "樊城抗蜀"],
+          bio: "曹氏宗族名将，善守城，是曹操集团的重要军事支柱。"
+        },
+        {
+          id: "caohong",
+          name: "曹洪",
+          alias: ["子廉"],
+          category: "魏",
+          level: "重要",
+          role: "武将",
+          office: "骠骑将军",
+          events: ["救曹操于危急", "参与多场征战"],
+          bio: "曹氏宗族将领，早年随曹操起兵。"
+        },
+        {
+          id: "xiahoudun",
+          name: "夏侯惇",
+          alias: ["元让"],
+          category: "魏",
+          level: "主要",
+          role: "武将",
+          office: "大将军",
+          events: ["拔矢啖睛", "镇守魏境"],
+          bio: "曹操宗族亲信，演义中以刚烈勇猛著称。"
+        },
+        {
+          id: "xiahouyuan",
+          name: "夏侯渊",
+          alias: ["妙才"],
+          category: "魏",
+          level: "主要",
+          role: "武将",
+          office: "征西将军",
+          events: ["定军山战死", "平定西凉"],
+          bio: "曹魏名将，善于奔袭，定军山一役被黄忠斩杀。"
+        },
+        {
+          id: "dianwei",
+          name: "典韦",
+          alias: ["恶来"],
+          category: "魏",
+          level: "重要",
+          role: "武将",
+          office: "校尉",
+          events: ["宛城护主", "战死张绣军中"],
+          bio: "曹操近卫猛将，以力战护主闻名。"
+        },
+        {
+          id: "xuchu",
+          name: "许褚",
+          alias: ["仲康", "虎痴"],
+          category: "魏",
+          level: "主要",
+          role: "武将",
+          office: "武卫将军",
+          events: ["潼关护曹操", "裸衣斗马超"],
+          bio: "曹操近身护卫，勇力过人，常与典韦并称。"
+        },
+        {
+          id: "zhangliao",
+          name: "张辽",
+          alias: ["文远"],
+          category: "魏",
+          level: "主要",
+          role: "武将",
+          office: "前将军",
+          events: ["威震逍遥津", "合肥大战孙权"],
+          bio: "从吕布旧部转投曹操，成为曹魏五子良将之一。"
+        },
+        {
+          id: "xuhuang",
+          name: "徐晃",
+          alias: ["公明"],
+          category: "魏",
+          level: "主要",
+          role: "武将",
+          office: "右将军",
+          events: ["解樊城之围", "随曹操征战"],
+          bio: "曹魏五子良将之一，以治军严整著称。"
+        },
+        {
+          id: "zhanghe",
+          name: "张郃",
+          alias: ["儁乂"],
+          category: "魏",
+          level: "主要",
+          role: "武将",
+          office: "征西车骑将军",
+          events: ["街亭破马谡", "木门道遇伏"],
+          bio: "原袁绍部将，归曹后成为曹魏西线主将。"
+        },
+        {
+          id: "yujin",
+          name: "于禁",
+          alias: ["文则"],
+          category: "魏",
+          level: "重要",
+          role: "武将",
+          office: "左将军",
+          events: ["襄樊之战被擒", "水淹七军"],
+          bio: "五子良将之一，晚年在樊城战役中失势。"
+        },
+        {
+          id: "lejin",
+          name: "乐进",
+          alias: ["文谦"],
+          category: "魏",
+          level: "重要",
+          role: "武将",
+          office: "右将军",
+          events: ["随曹操征讨群雄", "守合肥"],
+          bio: "曹魏五子良将之一，以先登陷阵著称。"
+        },
+        {
+          id: "simayi",
+          name: "司马懿",
+          alias: ["仲达"],
+          category: "魏",
+          level: "核心",
+          role: "谋士",
+          office: "太尉、太傅",
+          events: ["对抗诸葛亮北伐", "高平陵之变奠定司马氏权力"],
+          bio: "曹魏重臣与司马氏权力核心，长期与诸葛亮隔陇对峙。"
+        },
+        {
+          id: "guojia",
+          name: "郭嘉",
+          alias: ["奉孝"],
+          category: "魏",
+          level: "主要",
+          role: "谋士",
+          office: "军师祭酒",
+          events: ["为曹操定北方战略", "早逝令曹操痛惜"],
+          bio: "曹操最倚重的谋士之一，判断果决，善识大势。"
+        },
+        {
+          id: "xunyu",
+          name: "荀彧",
+          alias: ["文若"],
+          category: "魏",
+          level: "主要",
+          role: "文将",
+          office: "尚书令",
+          events: ["举荐贤才", "辅佐曹操稳定许都"],
+          bio: "曹操集团的内政核心，被称作王佐之才。"
+        },
+        {
+          id: "xunyou",
+          name: "荀攸",
+          alias: ["公达"],
+          category: "魏",
+          level: "重要",
+          role: "谋士",
+          office: "中军师",
+          events: ["献计官渡", "参与曹操军谋"],
+          bio: "曹魏重要谋主，擅长战术谋划。"
+        },
+        {
+          id: "jiaxu",
+          name: "贾诩",
+          alias: ["文和", "毒士"],
+          category: "魏",
+          level: "主要",
+          role: "谋士",
+          office: "太尉",
+          events: ["劝张绣降曹", "辅佐曹丕夺嫡"],
+          bio: "善于避祸与奇谋，历经多主而终成曹魏重臣。"
+        },
+        {
+          id: "chengyu",
+          name: "程昱",
+          alias: ["仲德"],
+          category: "魏",
+          level: "重要",
+          role: "谋士",
+          office: "卫尉",
+          events: ["辅佐曹操守兖州", "识破敌势"],
+          bio: "曹操早期重要谋臣，性格刚直。"
+        },
+        {
+          id: "xuyou",
+          name: "许攸",
+          alias: ["子远"],
+          category: "魏",
+          level: "次要",
+          role: "谋士",
+          office: "谋士",
+          events: ["官渡投曹", "献乌巢之计"],
+          bio: "袁绍旧友，官渡关键时倒向曹操。"
+        },
+        {
+          id: "yangxiu",
+          name: "杨修",
+          alias: ["德祖"],
+          category: "魏",
+          level: "次要",
+          role: "文将",
+          office: "主簿",
+          events: ["鸡肋事件", "卷入曹氏夺嫡"],
+          bio: "才思敏捷但锋芒太露，终为曹操所忌。"
+        },
+        {
+          id: "dengai",
+          name: "邓艾",
+          alias: ["士载"],
+          category: "魏",
+          level: "重要",
+          role: "武将",
+          office: "征西将军",
+          events: ["偷渡阴平", "灭蜀入成都"],
+          bio: "曹魏后期名将，以奇袭蜀汉建功。"
+        },
+        {
+          id: "zhonghui",
+          name: "钟会",
+          alias: ["士季"],
+          category: "魏",
+          level: "重要",
+          role: "文将",
+          office: "镇西将军",
+          events: ["伐蜀", "与姜维密谋失败"],
+          bio: "曹魏后期将领与文士，伐蜀后野心暴露。"
+        },
+        {
+          id: "caozhen",
+          name: "曹真",
+          alias: ["子丹"],
+          category: "魏",
+          level: "重要",
+          role: "武将",
+          office: "大将军",
+          events: ["抵御蜀汉北伐", "辅政曹叡"],
+          bio: "曹魏宗室重将，长期经营西线。"
+        },
+        {
+          id: "liubei",
+          name: "刘备",
+          alias: ["玄德", "昭烈帝"],
+          category: "蜀",
+          level: "核心",
+          role: "君主",
+          office: "汉中王、蜀汉昭烈帝",
+          events: ["桃园结义", "三顾茅庐", "夷陵之战"],
+          bio: "蜀汉开国君主，以汉室宗亲与仁义形象凝聚关羽、张飞、诸葛亮等核心人物。"
+        },
+        {
+          id: "guanyu",
+          name: "关羽",
+          alias: ["云长", "美髯公", "关公"],
+          category: "蜀",
+          level: "核心",
+          role: "武将",
+          office: "前将军、汉寿亭侯",
+          events: ["温酒斩华雄", "过五关斩六将", "败走麦城"],
+          bio: "刘备义弟，忠义与武勇的象征，镇守荆州时牵动魏蜀吴三方格局。"
+        },
+        {
+          id: "zhangfei",
+          name: "张飞",
+          alias: ["翼德"],
+          category: "蜀",
+          level: "核心",
+          role: "武将",
+          office: "车骑将军",
+          events: ["桃园结义", "长坂坡喝退曹军", "阆中遇害"],
+          bio: "刘备义弟，勇猛直烈，是蜀汉早期战力核心。"
+        },
+        {
+          id: "zhugeliang",
+          name: "诸葛亮",
+          alias: ["孔明", "卧龙", "武侯"],
+          category: "蜀",
+          level: "核心",
+          role: "谋士",
+          office: "丞相",
+          events: ["隆中对", "赤壁借东风", "六出祁山"],
+          bio: "蜀汉丞相，战略家与政治家，连接刘备集团内外联盟与北伐主线。"
+        },
+        {
+          id: "zhaoyun",
+          name: "赵云",
+          alias: ["子龙"],
+          category: "蜀",
+          level: "主要",
+          role: "武将",
+          office: "镇东将军",
+          events: ["长坂坡救阿斗", "汉水之战"],
+          bio: "蜀汉五虎上将之一，以沉稳忠勇著称。"
+        },
+        {
+          id: "machao",
+          name: "马超",
+          alias: ["孟起", "锦马超"],
+          category: "蜀",
+          level: "主要",
+          role: "武将",
+          office: "骠骑将军",
+          events: ["潼关大战曹操", "归附刘备"],
+          bio: "西凉名将，后成为蜀汉五虎上将之一。"
+        },
+        {
+          id: "huangzhong",
+          name: "黄忠",
+          alias: ["汉升"],
+          category: "蜀",
+          level: "主要",
+          role: "武将",
+          office: "后将军",
+          events: ["定军山斩夏侯渊", "随刘备取汉中"],
+          bio: "老将而勇，凭定军山战功位列五虎上将。"
+        },
+        {
+          id: "weiyan",
+          name: "魏延",
+          alias: ["文长"],
+          category: "蜀",
+          level: "主要",
+          role: "武将",
+          office: "征西大将军",
+          events: ["镇守汉中", "子午谷奇谋", "诸葛亮死后内乱"],
+          bio: "蜀汉后期重要将领，勇而有谋，性格与政治处境复杂。"
+        },
+        {
+          id: "jiangwei",
+          name: "姜维",
+          alias: ["伯约"],
+          category: "蜀",
+          level: "主要",
+          role: "武将",
+          office: "大将军",
+          events: ["天水归蜀", "继承北伐", "成都乱局中殒命"],
+          bio: "原魏将，受诸葛亮赏识后成为蜀汉后期北伐主帅。"
+        },
+        {
+          id: "pangtong",
+          name: "庞统",
+          alias: ["士元", "凤雏"],
+          category: "蜀",
+          level: "主要",
+          role: "谋士",
+          office: "军师中郎将",
+          events: ["辅佐刘备入蜀", "落凤坡身亡"],
+          bio: "与诸葛亮齐名的谋士，为刘备入蜀提供关键谋划。"
+        },
+        {
+          id: "fazheng",
+          name: "法正",
+          alias: ["孝直"],
+          category: "蜀",
+          level: "主要",
+          role: "谋士",
+          office: "尚书令",
+          events: ["献策取益州", "汉中之战辅佐刘备"],
+          bio: "刘备夺取益州与汉中的关键谋臣。"
+        },
+        {
+          id: "xushu",
+          name: "徐庶",
+          alias: ["元直"],
+          category: "蜀",
+          level: "重要",
+          role: "谋士",
+          office: "军师",
+          events: ["荐诸葛亮", "被迫入曹营"],
+          bio: "刘备早期军师，离别前举荐诸葛亮。"
+        },
+        {
+          id: "mizhu",
+          name: "糜竺",
+          alias: ["子仲"],
+          category: "蜀",
+          level: "重要",
+          role: "文将",
+          office: "安汉将军",
+          events: ["资助刘备", "随刘备辗转"],
+          bio: "徐州豪族，长期支持刘备。"
+        },
+        {
+          id: "sungan",
+          name: "孙乾",
+          alias: ["公祐"],
+          category: "蜀",
+          level: "次要",
+          role: "文将",
+          office: "秉忠将军",
+          events: ["刘备使者", "联络各方诸侯"],
+          bio: "刘备早期文臣，常担任外交使者。"
+        },
+        {
+          id: "jianyong",
+          name: "简雍",
+          alias: ["宪和"],
+          category: "蜀",
+          level: "次要",
+          role: "文将",
+          office: "昭德将军",
+          events: ["劝降刘璋", "从刘备起事"],
+          bio: "刘备旧友，性情旷达，善辞令。"
+        },
+        {
+          id: "liushan",
+          name: "刘禅",
+          alias: ["阿斗", "后主"],
+          category: "蜀",
+          level: "重要",
+          role: "君主",
+          office: "蜀汉后主",
+          events: ["长坂坡被赵云救出", "成都降魏"],
+          bio: "刘备之子，蜀汉第二位皇帝。"
+        },
+        {
+          id: "guanping",
+          name: "关平",
+          alias: ["坦之"],
+          category: "蜀",
+          level: "次要",
+          role: "武将",
+          office: "偏将军",
+          events: ["随关羽守荆州", "麦城遇害"],
+          bio: "关羽之子，随父征战荆州。"
+        },
+        {
+          id: "guanxing",
+          name: "关兴",
+          alias: ["安国"],
+          category: "蜀",
+          level: "次要",
+          role: "武将",
+          office: "侍中、中监军",
+          events: ["为父报仇", "参与北伐"],
+          bio: "关羽之子，演义中与张苞并称小将。"
+        },
+        {
+          id: "zhangbao",
+          name: "张苞",
+          alias: ["张飞之子"],
+          category: "蜀",
+          level: "次要",
+          role: "武将",
+          office: "虎贲中郎将",
+          events: ["随刘备伐吴", "参与北伐"],
+          bio: "张飞之子，演义中延续父辈勇武。"
+        },
+        {
+          id: "maliang",
+          name: "马良",
+          alias: ["季常", "白眉"],
+          category: "蜀",
+          level: "重要",
+          role: "文将",
+          office: "侍中",
+          events: ["辅佐刘备", "夷陵之战身亡"],
+          bio: "荆州名士，才名卓著。"
+        },
+        {
+          id: "masu",
+          name: "马谡",
+          alias: ["幼常"],
+          category: "蜀",
+          level: "重要",
+          role: "谋士",
+          office: "参军",
+          events: ["街亭失守", "挥泪斩马谡"],
+          bio: "马良之弟，因街亭之败成为诸葛亮北伐转折点。"
+        },
+        {
+          id: "liaohua",
+          name: "廖化",
+          alias: ["元俭"],
+          category: "蜀",
+          level: "次要",
+          role: "武将",
+          office: "右车骑将军",
+          events: ["从关羽到蜀汉后期", "参与北伐"],
+          bio: "跨越蜀汉前后期的老将，见证蜀汉兴衰。"
+        },
+        {
+          id: "sunquan",
+          name: "孙权",
+          alias: ["仲谋", "吴大帝"],
+          category: "吴",
+          level: "核心",
+          role: "君主",
+          office: "吴王、吴大帝",
+          events: ["继承江东", "赤壁联盟", "称帝建吴"],
+          bio: "东吴开国君主，善于平衡江东士族与前线将领，是三国鼎立的重要一极。"
+        },
+        {
+          id: "sunjian",
+          name: "孙坚",
+          alias: ["文台", "江东猛虎"],
+          category: "吴",
+          level: "主要",
+          role: "武将",
+          office: "长沙太守",
+          events: ["讨董卓", "传国玉玺", "攻刘表战死"],
+          bio: "孙氏基业奠基人，勇烈善战。"
+        },
+        {
+          id: "sunce",
+          name: "孙策",
+          alias: ["伯符", "小霸王"],
+          category: "吴",
+          level: "核心",
+          role: "君主",
+          office: "讨逆将军",
+          events: ["平定江东", "与周瑜结为挚友", "遇刺早逝"],
+          bio: "孙坚长子，开拓江东基业，英年早逝后由孙权承继。"
+        },
+        {
+          id: "zhouyu",
+          name: "周瑜",
+          alias: ["公瑾", "美周郎"],
+          category: "吴",
+          level: "核心",
+          role: "文将",
+          office: "大都督",
+          events: ["赤壁之战", "火烧曹军", "与诸葛亮斗智"],
+          bio: "东吴名将与统帅，赤壁之战的核心指挥者。"
+        },
+        {
+          id: "lusu",
+          name: "鲁肃",
+          alias: ["子敬"],
+          category: "吴",
+          level: "主要",
+          role: "文将",
+          office: "横江将军",
+          events: ["促成孙刘联盟", "单刀会前后周旋"],
+          bio: "东吴战略家，主张联刘抗曹，维系赤壁后的联盟。"
+        },
+        {
+          id: "lvmeng",
+          name: "吕蒙",
+          alias: ["子明"],
+          category: "吴",
+          level: "主要",
+          role: "武将",
+          office: "南郡太守",
+          events: ["白衣渡江", "袭取荆州", "士别三日"],
+          bio: "东吴名将，由武入文，策动夺取荆州。"
+        },
+        {
+          id: "luxun",
+          name: "陆逊",
+          alias: ["伯言"],
+          category: "吴",
+          level: "核心",
+          role: "文将",
+          office: "大都督、丞相",
+          events: ["夷陵之战击败刘备", "石亭之战"],
+          bio: "东吴后期统帅，夷陵火攻奠定其名将地位。"
+        },
+        {
+          id: "taishici",
+          name: "太史慈",
+          alias: ["子义"],
+          category: "吴",
+          level: "主要",
+          role: "武将",
+          office: "建昌都尉",
+          events: ["酣战孙策", "归附江东"],
+          bio: "勇武重义的江东名将，与孙策交手后归吴。"
+        },
+        {
+          id: "ganning",
+          name: "甘宁",
+          alias: ["兴霸", "锦帆贼"],
+          category: "吴",
+          level: "主要",
+          role: "武将",
+          office: "折冲将军",
+          events: ["百骑劫曹营", "随吴军征战"],
+          bio: "东吴猛将，作战大胆，个性鲜明。"
+        },
+        {
+          id: "huanggai",
+          name: "黄盖",
+          alias: ["公覆"],
+          category: "吴",
+          level: "重要",
+          role: "武将",
+          office: "武锋中郎将",
+          events: ["苦肉计", "赤壁诈降"],
+          bio: "东吴老将，赤壁火攻关键人物。"
+        },
+        {
+          id: "chengpu",
+          name: "程普",
+          alias: ["德谋"],
+          category: "吴",
+          level: "重要",
+          role: "武将",
+          office: "荡寇将军",
+          events: ["辅佐孙氏三代", "赤壁参战"],
+          bio: "江东老将，威望深厚。"
+        },
+        {
+          id: "handang",
+          name: "韩当",
+          alias: ["义公"],
+          category: "吴",
+          level: "重要",
+          role: "武将",
+          office: "昭武将军",
+          events: ["从孙坚起兵", "赤壁与夷陵征战"],
+          bio: "孙氏老将，长期随军征战。"
+        },
+        {
+          id: "zhoutai",
+          name: "周泰",
+          alias: ["幼平"],
+          category: "吴",
+          level: "重要",
+          role: "武将",
+          office: "汉中太守",
+          events: ["多次护孙权", "濡须口立功"],
+          bio: "东吴护主名将，以身披重伤仍奋战闻名。"
+        },
+        {
+          id: "lingtong",
+          name: "凌统",
+          alias: ["公绩"],
+          category: "吴",
+          level: "重要",
+          role: "武将",
+          office: "偏将军",
+          events: ["与甘宁由怨转和", "合肥护主"],
+          bio: "东吴年轻将领，与甘宁关系富有戏剧性。"
+        },
+        {
+          id: "dingfeng",
+          name: "丁奉",
+          alias: ["承渊"],
+          category: "吴",
+          level: "次要",
+          role: "武将",
+          office: "大将军",
+          events: ["东吴后期名将", "雪中奋短兵"],
+          bio: "东吴后期重要将领，经历孙权之后数朝。"
+        },
+        {
+          id: "zhugjin",
+          name: "诸葛瑾",
+          alias: ["子瑜"],
+          category: "吴",
+          level: "重要",
+          role: "文将",
+          office: "大将军",
+          events: ["出使蜀汉", "辅佐孙权"],
+          bio: "诸葛亮兄长，仕吴多年，负责外交与军政。"
+        },
+        {
+          id: "zhangzhao",
+          name: "张昭",
+          alias: ["子布"],
+          category: "吴",
+          level: "重要",
+          role: "文将",
+          office: "长史",
+          events: ["辅佐孙策孙权", "赤壁前主降论"],
+          bio: "江东文臣领袖，重内政治理。"
+        },
+        {
+          id: "guyong",
+          name: "顾雍",
+          alias: ["元叹"],
+          category: "吴",
+          level: "次要",
+          role: "文将",
+          office: "丞相",
+          events: ["东吴内政", "辅佐孙权"],
+          bio: "东吴重臣，代表江东士族力量。"
+        },
+        {
+          id: "daqiao",
+          name: "大乔",
+          alias: ["桥氏"],
+          category: "吴",
+          level: "重要",
+          role: "女性",
+          office: "孙策夫人",
+          events: ["乔公二女之一", "嫁孙策"],
+          bio: "江东乔氏之女，孙策夫人。"
+        },
+        {
+          id: "xiaoqiao",
+          name: "小乔",
+          alias: ["桥氏"],
+          category: "吴",
+          level: "重要",
+          role: "女性",
+          office: "周瑜夫人",
+          events: ["乔公二女之一", "嫁周瑜"],
+          bio: "周瑜夫人，常与赤壁叙事中的江东风流相连。"
+        },
+        {
+          id: "sunshangxiang",
+          name: "孙尚香",
+          alias: ["弓腰姬", "孙夫人"],
+          category: "吴",
+          level: "重要",
+          role: "女性",
+          office: "刘备夫人",
+          events: ["孙刘联姻", "归吴"],
+          bio: "孙权之妹，与刘备联姻，体现孙刘联盟的复杂性。"
+        },
+        {
+          id: "hanxiandi",
+          name: "汉献帝",
+          alias: ["刘协"],
+          category: "汉室",
+          level: "核心",
+          role: "君主",
+          office: "东汉皇帝",
+          events: ["被董卓挟持", "许都受曹操控制", "禅让曹丕"],
+          bio: "东汉末代皇帝，名义上的天下共主，也是群雄争夺合法性的中心。"
+        },
+        {
+          id: "dongzhuo",
+          name: "董卓",
+          alias: ["仲颖"],
+          category: "群雄",
+          level: "核心",
+          role: "君主",
+          office: "太师",
+          events: ["入洛阳专权", "废立皇帝", "被吕布刺杀"],
+          bio: "西凉军阀，乱政洛阳，引发讨董联盟。"
+        },
+        {
+          id: "lvbu",
+          name: "吕布",
+          alias: ["奉先", "飞将"],
+          category: "群雄",
+          level: "核心",
+          role: "武将",
+          office: "温侯",
+          events: ["三英战吕布", "辕门射戟", "白门楼殒命"],
+          bio: "演义中武力极盛的人物，反复易主，最终败于曹操。"
+        },
+        {
+          id: "diaochan",
+          name: "貂蝉",
+          alias: ["闭月"],
+          category: "群雄",
+          level: "重要",
+          role: "女性",
+          office: "司徒府歌伎",
+          events: ["连环计", "离间董卓吕布"],
+          bio: "四大美女之一，演义中以连环计推动董卓之死。"
+        },
+        {
+          id: "wangyun",
+          name: "王允",
+          alias: ["子师"],
+          category: "汉室",
+          level: "重要",
+          role: "文将",
+          office: "司徒",
+          events: ["设连环计", "诛董卓后失败"],
+          bio: "汉室重臣，策划利用吕布与貂蝉除掉董卓。"
+        },
+        {
+          id: "yuanshao",
+          name: "袁绍",
+          alias: ["本初"],
+          category: "群雄",
+          level: "核心",
+          role: "君主",
+          office: "大将军、冀州牧",
+          events: ["讨董盟主", "官渡败于曹操"],
+          bio: "出身四世三公，曾为北方最强诸侯，官渡之败后走向衰落。"
+        },
+        {
+          id: "yuanshu",
+          name: "袁术",
+          alias: ["公路"],
+          category: "群雄",
+          level: "主要",
+          role: "君主",
+          office: "后将军",
+          events: ["称帝", "众叛亲离"],
+          bio: "袁绍之弟，得到传国玉玺后僭号称帝。"
+        },
+        {
+          id: "liubiao",
+          name: "刘表",
+          alias: ["景升"],
+          category: "群雄",
+          level: "主要",
+          role: "君主",
+          office: "荆州牧",
+          events: ["镇守荆州", "收留刘备"],
+          bio: "荆州割据者，处于曹刘孙之间的战略要冲。"
+        },
+        {
+          id: "liuzhang",
+          name: "刘璋",
+          alias: ["季玉"],
+          category: "群雄",
+          level: "主要",
+          role: "君主",
+          office: "益州牧",
+          events: ["迎刘备入蜀", "成都投降"],
+          bio: "益州牧，因防张鲁而迎刘备，最终失去益州。"
+        },
+        {
+          id: "taoqian",
+          name: "陶谦",
+          alias: ["恭祖"],
+          category: "群雄",
+          level: "重要",
+          role: "君主",
+          office: "徐州牧",
+          events: ["三让徐州", "托付刘备"],
+          bio: "徐州牧，演义中将徐州让与刘备。"
+        },
+        {
+          id: "gongsunzan",
+          name: "公孙瓒",
+          alias: ["伯珪", "白马将军"],
+          category: "群雄",
+          level: "重要",
+          role: "武将",
+          office: "前将军",
+          events: ["白马义从", "与袁绍争河北"],
+          bio: "北方诸侯，刘备早年曾依附于他。"
+        },
+        {
+          id: "mateng",
+          name: "马腾",
+          alias: ["寿成"],
+          category: "群雄",
+          level: "重要",
+          role: "武将",
+          office: "征西将军",
+          events: ["西凉势力", "反曹失败"],
+          bio: "西凉军阀，马超之父。"
+        },
+        {
+          id: "hansui",
+          name: "韩遂",
+          alias: ["文约"],
+          category: "群雄",
+          level: "重要",
+          role: "武将",
+          office: "镇西将军",
+          events: ["西凉割据", "潼关与马超联兵"],
+          bio: "西凉诸侯，与马腾、马超关系复杂。"
+        },
+        {
+          id: "zhangjiao",
+          name: "张角",
+          alias: ["大贤良师", "天公将军"],
+          category: "群雄",
+          level: "主要",
+          role: "方士",
+          office: "太平道首领",
+          events: ["黄巾起义", "东汉大乱开端"],
+          bio: "黄巾军领袖，揭开东汉末年大乱序幕。"
+        },
+        {
+          id: "hejin",
+          name: "何进",
+          alias: ["遂高"],
+          category: "汉室",
+          level: "重要",
+          role: "武将",
+          office: "大将军",
+          events: ["召董卓入京", "宦官之乱中被杀"],
+          bio: "东汉外戚大将军，其失败引发董卓入京。"
+        },
+        {
+          id: "dingyuan",
+          name: "丁原",
+          alias: ["建阳"],
+          category: "群雄",
+          level: "次要",
+          role: "武将",
+          office: "并州刺史",
+          events: ["收吕布为义子", "被吕布所杀"],
+          bio: "吕布旧主，成为吕布易主叙事的开端。"
+        },
+        {
+          id: "chengong",
+          name: "陈宫",
+          alias: ["公台"],
+          category: "群雄",
+          level: "重要",
+          role: "谋士",
+          office: "中郎将",
+          events: ["弃曹投吕", "白门楼赴死"],
+          bio: "吕布谋士，演义中因不满曹操而转投吕布。"
+        },
+        {
+          id: "gaoshun",
+          name: "高顺",
+          alias: ["陷阵营主将"],
+          category: "群雄",
+          level: "重要",
+          role: "武将",
+          office: "中郎将",
+          events: ["统领陷阵营", "白门楼被杀"],
+          bio: "吕布部下名将，以陷阵营闻名。"
+        },
+        {
+          id: "zhangxiu",
+          name: "张绣",
+          alias: ["北地枪王"],
+          category: "群雄",
+          level: "重要",
+          role: "武将",
+          office: "破羌将军",
+          events: ["宛城反曹", "后降曹操"],
+          bio: "割据宛城的军阀，曾使曹操损失惨重。"
+        },
+        {
+          id: "menghuo",
+          name: "孟获",
+          alias: ["南蛮王"],
+          category: "群雄",
+          level: "重要",
+          role: "君主",
+          office: "南中首领",
+          events: ["七擒七纵", "归服蜀汉"],
+          bio: "南中首领，诸葛亮南征故事的核心人物。"
+        },
+        {
+          id: "zhurong",
+          name: "祝融夫人",
+          alias: ["火神后裔"],
+          category: "群雄",
+          level: "重要",
+          role: "女性",
+          office: "南中女将",
+          events: ["助孟获抗蜀", "阵前擒将"],
+          bio: "孟获夫人，演义中武艺高强。"
+        },
+        {
+          id: "huatuo",
+          name: "华佗",
+          alias: ["元化", "神医"],
+          category: "汉室",
+          level: "重要",
+          role: "方士",
+          office: "医者",
+          events: ["刮骨疗毒", "为曹操治病被杀"],
+          bio: "名医，演义中与关羽、曹操都有著名故事。"
+        },
+        {
+          id: "zuoci",
+          name: "左慈",
+          alias: ["元放"],
+          category: "汉室",
+          level: "次要",
+          role: "方士",
+          office: "方士",
+          events: ["戏弄曹操", "幻术传说"],
+          bio: "演义中的方士人物，带有神异色彩。"
+        },
+        {
+          id: "yuji",
+          name: "于吉",
+          alias: ["仙人"],
+          category: "汉室",
+          level: "次要",
+          role: "方士",
+          office: "道士",
+          events: ["受民众敬奉", "激怒孙策"],
+          bio: "江东道士，在孙策故事中带有预兆意味。"
+        }
+      ],
+      edges: [
+        { source: "liubei", target: "guanyu", relation: "义兄弟", event: "桃园结义，共扶汉室" },
+        { source: "liubei", target: "zhangfei", relation: "义兄弟", event: "桃园结义，辗转创业" },
+        { source: "guanyu", target: "zhangfei", relation: "义兄弟", event: "并称刘备左右臂" },
+        { source: "liubei", target: "zhugeliang", relation: "君臣", event: "三顾茅庐，隆中对定战略" },
+        { source: "liubei", target: "zhaoyun", relation: "主从", event: "长坂坡救阿斗" },
+        { source: "liubei", target: "pangtong", relation: "君臣", event: "入蜀取益州" },
+        { source: "liubei", target: "fazheng", relation: "君臣", event: "汉中之战谋主" },
+        { source: "liubei", target: "xushu", relation: "君臣", event: "徐庶荐诸葛亮" },
+        { source: "liubei", target: "mizhu", relation: "旧臣", event: "糜竺资助刘备" },
+        { source: "liubei", target: "sungan", relation: "旧臣", event: "担任外交使者" },
+        { source: "liubei", target: "jianyong", relation: "旧友", event: "从早年起事到入蜀" },
+        { source: "liubei", target: "liushan", relation: "父子", event: "蜀汉帝位传承" },
+        { source: "liubei", target: "sunshangxiang", relation: "夫妻", event: "孙刘联姻" },
+        { source: "liubei", target: "luxun", relation: "对手", event: "夷陵之战" },
+        { source: "liubei", target: "caocao", relation: "敌友", event: "青梅煮酒，后成主要对手" },
+        { source: "liubei", target: "taoqian", relation: "托付", event: "三让徐州" },
+        { source: "liubei", target: "gongsunzan", relation: "旧主", event: "早年依附公孙瓒" },
+        { source: "liubei", target: "liubiao", relation: "依附", event: "寄居荆州" },
+        { source: "liubei", target: "liuzhang", relation: "夺益州", event: "入蜀后取成都" },
+        { source: "liubei", target: "yuanshao", relation: "短暂依附", event: "官渡前后投奔袁绍" },
+        { source: "guanyu", target: "caocao", relation: "礼遇", event: "暂归曹营，过五关斩六将" },
+        { source: "guanyu", target: "huatuo", relation: "医患", event: "刮骨疗毒" },
+        { source: "guanyu", target: "guanping", relation: "父子", event: "同守荆州，同殒麦城" },
+        { source: "guanyu", target: "guanxing", relation: "父子", event: "关兴为父报仇" },
+        { source: "guanyu", target: "lvmeng", relation: "对手", event: "白衣渡江，荆州失守" },
+        { source: "guanyu", target: "lusu", relation: "会盟", event: "单刀赴会" },
+        { source: "guanyu", target: "yujin", relation: "战役", event: "水淹七军" },
+        { source: "guanyu", target: "caoren", relation: "战役", event: "襄樊之战围攻樊城" },
+        { source: "zhangfei", target: "zhangbao", relation: "父子", event: "张苞承父勇名" },
+        { source: "zhangfei", target: "caocao", relation: "对手", event: "长坂坡喝退曹军" },
+        { source: "zhugeliang", target: "jiangwei", relation: "师徒", event: "天水收姜维，承继北伐" },
+        { source: "zhugeliang", target: "zhouyu", relation: "斗智", event: "赤壁前后互相试探" },
+        { source: "zhugeliang", target: "lusu", relation: "盟友", event: "孙刘联盟" },
+        { source: "zhugeliang", target: "simayi", relation: "对手", event: "祁山北伐与陇上对峙" },
+        { source: "zhugeliang", target: "masu", relation: "师生", event: "街亭失守后挥泪斩马谡" },
+        { source: "zhugeliang", target: "maliang", relation: "同僚", event: "荆州名士入蜀" },
+        { source: "zhugeliang", target: "menghuo", relation: "征服", event: "七擒七纵" },
+        { source: "machao", target: "mateng", relation: "父子", event: "西凉马氏" },
+        { source: "machao", target: "hansui", relation: "盟友", event: "潼关联兵抗曹" },
+        { source: "machao", target: "xuchu", relation: "对手", event: "裸衣斗马超" },
+        { source: "huangzhong", target: "xiahouyuan", relation: "对手", event: "定军山斩夏侯渊" },
+        { source: "jiangwei", target: "zhonghui", relation: "密谋", event: "伐蜀后图谋复国失败" },
+        { source: "jiangwei", target: "dengai", relation: "对手", event: "魏军伐蜀" },
+        { source: "weiyan", target: "zhugeliang", relation: "部属", event: "北伐主将之一" },
+        { source: "weiyan", target: "jiangwei", relation: "同营", event: "蜀汉后期军中主将" },
+        { source: "liushan", target: "dengai", relation: "降服", event: "邓艾入成都，刘禅降魏" },
+        { source: "sunquan", target: "sunce", relation: "兄弟", event: "继承江东基业" },
+        { source: "sunquan", target: "sunjian", relation: "父子", event: "孙氏基业传承" },
+        { source: "sunquan", target: "zhouyu", relation: "君臣", event: "赤壁之战托付大都督" },
+        { source: "sunquan", target: "lusu", relation: "君臣", event: "采纳联刘抗曹战略" },
+        { source: "sunquan", target: "lvmeng", relation: "君臣", event: "袭取荆州" },
+        { source: "sunquan", target: "luxun", relation: "君臣", event: "夷陵任陆逊为帅" },
+        { source: "sunquan", target: "taishici", relation: "君臣", event: "太史慈归附江东" },
+        { source: "sunquan", target: "ganning", relation: "君臣", event: "百骑劫营振吴军" },
+        { source: "sunquan", target: "zhoutai", relation: "护主", event: "周泰多次救护孙权" },
+        { source: "sunquan", target: "lingtong", relation: "君臣", event: "合肥突围护主" },
+        { source: "sunquan", target: "sunshangxiang", relation: "兄妹", event: "以联姻维系孙刘关系" },
+        { source: "sunquan", target: "caocao", relation: "对手", event: "赤壁、濡须口多次交锋" },
+        { source: "sunquan", target: "liubei", relation: "盟友与对手", event: "赤壁联盟，荆州反目" },
+        { source: "sunce", target: "sunjian", relation: "父子", event: "承继父业" },
+        { source: "sunce", target: "zhouyu", relation: "挚友", event: "总角之交，共取江东" },
+        { source: "sunce", target: "daqiao", relation: "夫妻", event: "江东二乔之一" },
+        { source: "sunce", target: "taishici", relation: "战友", event: "酣战后归附" },
+        { source: "sunce", target: "yuji", relation: "冲突", event: "于吉之死与孙策遇刺传说" },
+        { source: "zhouyu", target: "xiaoqiao", relation: "夫妻", event: "江东二乔之一" },
+        { source: "zhouyu", target: "huanggai", relation: "统领", event: "苦肉计配合火攻" },
+        { source: "zhouyu", target: "chengpu", relation: "同营", event: "赤壁共掌吴军" },
+        { source: "zhouyu", target: "handang", relation: "同营", event: "赤壁老将参战" },
+        { source: "zhouyu", target: "caocao", relation: "对手", event: "赤壁火攻" },
+        { source: "lvmeng", target: "luxun", relation: "接续", event: "吕蒙夺荆州，陆逊守吴线" },
+        { source: "lvmeng", target: "ganning", relation: "同营", event: "东吴前线将领" },
+        { source: "ganning", target: "lingtong", relation: "由怨转和", event: "杀父旧怨后和解" },
+        { source: "luxun", target: "dingfeng", relation: "后继", event: "东吴后期军政延续" },
+        { source: "zhugjin", target: "zhugeliang", relation: "兄弟", event: "诸葛兄弟分仕吴蜀" },
+        { source: "zhugjin", target: "sunquan", relation: "君臣", event: "辅佐孙权并出使蜀汉" },
+        { source: "zhangzhao", target: "sunquan", relation: "辅臣", event: "江东文臣领袖" },
+        { source: "guyong", target: "sunquan", relation: "辅臣", event: "治理东吴内政" },
+        { source: "caocao", target: "hanxiandi", relation: "控制", event: "迁都许昌，挟天子以令诸侯" },
+        { source: "caopi", target: "hanxiandi", relation: "禅让", event: "汉魏禅代" },
+        { source: "caocao", target: "caopi", relation: "父子", event: "魏王世子继承" },
+        { source: "caocao", target: "caozhi", relation: "父子", event: "曹植才名受赏识" },
+        { source: "caopi", target: "caozhi", relation: "夺嫡", event: "七步成诗" },
+        { source: "caopi", target: "simayi", relation: "君臣", event: "司马懿辅佐曹丕" },
+        { source: "caorui", target: "simayi", relation: "君臣", event: "曹叡倚重司马懿抗蜀" },
+        { source: "caorui", target: "caozhen", relation: "君臣", event: "曹真主持西线" },
+        { source: "caocao", target: "caoren", relation: "宗族", event: "曹仁镇守要地" },
+        { source: "caocao", target: "caohong", relation: "宗族", event: "曹洪早年护曹操" },
+        { source: "caocao", target: "xiahoudun", relation: "宗族", event: "夏侯惇镇守后方" },
+        { source: "caocao", target: "xiahouyuan", relation: "宗族", event: "夏侯渊平西线" },
+        { source: "caocao", target: "dianwei", relation: "护卫", event: "宛城死战护主" },
+        { source: "caocao", target: "xuchu", relation: "护卫", event: "虎痴护曹操" },
+        { source: "caocao", target: "zhangliao", relation: "君臣", event: "张辽归曹后威震合肥" },
+        { source: "caocao", target: "xuhuang", relation: "君臣", event: "徐晃解樊城之围" },
+        { source: "caocao", target: "zhanghe", relation: "君臣", event: "官渡后归曹" },
+        { source: "caocao", target: "yujin", relation: "君臣", event: "五子良将之一" },
+        { source: "caocao", target: "lejin", relation: "君臣", event: "五子良将之一" },
+        { source: "caocao", target: "guojia", relation: "谋主", event: "郭嘉定北方战略" },
+        { source: "caocao", target: "xunyu", relation: "谋主", event: "荀彧主持许都政务" },
+        { source: "caocao", target: "xunyou", relation: "谋主", event: "官渡献计" },
+        { source: "caocao", target: "jiaxu", relation: "谋主", event: "贾诩归曹献策" },
+        { source: "caocao", target: "chengyu", relation: "谋主", event: "兖州危局献策" },
+        { source: "caocao", target: "xuyou", relation: "短盟", event: "许攸献乌巢之计" },
+        { source: "caocao", target: "yangxiu", relation: "主从", event: "鸡肋事件" },
+        { source: "caocao", target: "simayi", relation: "任用与戒备", event: "司马懿入曹魏政局" },
+        { source: "caocao", target: "yuanshao", relation: "对手", event: "官渡之战" },
+        { source: "caocao", target: "yuanshu", relation: "讨伐", event: "袁术称帝后势衰" },
+        { source: "caocao", target: "lvbu", relation: "对手", event: "下邳擒吕布" },
+        { source: "caocao", target: "dongzhuo", relation: "讨伐", event: "刺董传说与讨董联盟" },
+        { source: "caocao", target: "zhangxiu", relation: "对手后降", event: "宛城之败后张绣归曹" },
+        { source: "caocao", target: "huatuo", relation: "冲突", event: "疑华佗谋害而杀之" },
+        { source: "caocao", target: "zuoci", relation: "神异", event: "左慈戏曹操" },
+        { source: "dongzhuo", target: "lvbu", relation: "义父子", event: "吕布受王允计杀董卓" },
+        { source: "dongzhuo", target: "diaochan", relation: "连环计", event: "貂蝉离间董卓吕布" },
+        { source: "lvbu", target: "diaochan", relation: "恋慕", event: "凤仪亭故事" },
+        { source: "wangyun", target: "diaochan", relation: "义父女", event: "献连环计" },
+        { source: "wangyun", target: "lvbu", relation: "谋杀董卓", event: "劝吕布刺董卓" },
+        { source: "wangyun", target: "dongzhuo", relation: "政敌", event: "司徒府设计诛董" },
+        { source: "lvbu", target: "dingyuan", relation: "旧主", event: "杀丁原投董卓" },
+        { source: "lvbu", target: "chengong", relation: "主从", event: "陈宫辅佐吕布" },
+        { source: "lvbu", target: "gaoshun", relation: "主从", event: "高顺统领陷阵营" },
+        { source: "lvbu", target: "liubei", relation: "反复盟敌", event: "辕门射戟后又夺徐州" },
+        { source: "zhangliao", target: "lvbu", relation: "旧部", event: "白门楼后归曹操" },
+        { source: "yuanshao", target: "yuanshu", relation: "兄弟", event: "袁氏兄弟互相猜忌" },
+        { source: "yuanshao", target: "xuyou", relation: "旧友", event: "许攸由袁投曹" },
+        { source: "yuanshao", target: "gongsunzan", relation: "对手", event: "河北争霸" },
+        { source: "yuanshu", target: "sunce", relation: "旧主", event: "孙策以玉玺换兵马" },
+        { source: "sunjian", target: "yuanshu", relation: "盟属", event: "孙坚曾依附袁术" },
+        { source: "sunjian", target: "dongzhuo", relation: "对手", event: "讨董先锋" },
+        { source: "hejin", target: "dongzhuo", relation: "召入京师", event: "何进召董卓酿成大乱" },
+        { source: "hejin", target: "hanxiandi", relation: "外戚", event: "汉末朝局混乱" },
+        { source: "zhangjiao", target: "hejin", relation: "叛乱与镇压", event: "黄巾起义引发朝廷动员" },
+        { source: "zhangjiao", target: "liubei", relation: "战役", event: "刘备早年参与讨黄巾" },
+        { source: "zhangjiao", target: "caocao", relation: "战役", event: "曹操早年参与平黄巾" },
+        { source: "menghuo", target: "zhurong", relation: "夫妻", event: "南中并肩抗蜀" },
+        { source: "mateng", target: "hansui", relation: "盟友与宿敌", event: "西凉势力互相牵制" },
+        { source: "zhangxiu", target: "jiaxu", relation: "主从", event: "贾诩劝张绣降曹" },
+        { source: "dengai", target: "zhonghui", relation: "同伐蜀", event: "魏军两路伐蜀后反目" }
+      ]
+    };
+
+    const palette = {
+      "魏": "#7fb2ff",
+      "蜀": "#67e58f",
+      "吴": "#f6c451",
+      "群雄": "#ff7393",
+      "汉室": "#caa7ff"
+    };
+
+    const roleWeights = {
+      "君主": 1.18,
+      "谋士": 1.08,
+      "文将": 1.02,
+      "武将": 1.08,
+      "宗室": 0.96,
+      "女性": 0.92,
+      "方士": 0.88
+    };
+
+    const canvas = document.getElementById("space");
+    const ctx = canvas.getContext("2d");
+    const detailPanel = document.getElementById("detailPanel");
+    const searchInput = document.getElementById("searchInput");
+    const searchResults = document.getElementById("searchResults");
+    const importantList = document.getElementById("importantList");
+    const showAllBtn = document.getElementById("showAllBtn");
+    const rotateBtn = document.getElementById("rotateBtn");
+    const layoutBtn = document.getElementById("layoutBtn");
+    const dragModeBtn = document.getElementById("dragModeBtn");
+    const nodeCount = document.getElementById("nodeCount");
+    const edgeCount = document.getElementById("edgeCount");
+
+    const nodes = graphData.nodes.map((node, index) => ({
+      ...node,
+      index,
+      aliasText: Array.isArray(node.alias) ? node.alias.join("、") : node.alias || "",
+      degree: 0,
+      importance: 0,
+      radius: 5,
+      x: 0,
+      y: 0,
+      tx: 0,
+      ty: 0,
+      sx: 0,
+      sy: 0,
+      sr: 0,
+      visible: true
+    }));
+    const nodeById = new Map(nodes.map((node) => [node.id, node]));
+    const edges = graphData.edges
+      .map((edge, index) => ({
+        ...edge,
+        index,
+        sourceNode: nodeById.get(edge.source),
+        targetNode: nodeById.get(edge.target)
+      }))
+      .filter((edge) => edge.sourceNode && edge.targetNode);
+
+    edges.forEach((edge) => {
+      edge.sourceNode.degree += 1;
+      edge.targetNode.degree += 1;
+    });
+
+    nodes.forEach((node) => {
+      const levelBoost = node.level === "核心" ? 9 : node.level === "主要" ? 4 : node.level === "重要" ? 2 : 0;
+      node.importance = node.degree + levelBoost;
+      node.radius = Math.max(4.2, Math.min(16, 4.4 + Math.sqrt(node.degree + 1) * 1.45 + levelBoost * 0.28)) * (roleWeights[node.role] || 1);
+      node.searchText = [
+        node.name,
+        node.aliasText,
+        node.category,
+        node.level,
+        node.role,
+        node.office,
+        node.bio,
+        ...(node.events || [])
+      ].join(" ").toLowerCase();
+    });
+
+    const state = {
+      width: 0,
+      height: 0,
+      dpr: 1,
+      filters: {
+        category: "all",
+        role: "all",
+        level: "all"
+      },
+      query: "",
+      layout: "nebula",
+      rotating: true,
+      dragMode: "pan",
+      selectedId: "caocao",
+      hoveredId: null,
+      visibleNodeIds: new Set(nodes.map((node) => node.id)),
+      view: {
+        zoom: 0.8,
+        targetZoom: 0.8,
+        offsetX: 0,
+        offsetY: 0,
+        targetOffsetX: 0,
+        targetOffsetY: 0,
+        rotation: 0,
+        targetRotation: 0
+      },
+      pointer: {
+        active: false,
+        moved: false,
+        startX: 0,
+        startY: 0,
+        lastX: 0,
+        lastY: 0
+      },
+      lastTime: performance.now()
+    };
+
+    const backgroundStars = createBackgroundStars(280);
+    const nebulaClouds = [
+      { x: 0.18, y: 0.72, r: 0.34, color: "rgba(255, 115, 147, 0.16)" },
+      { x: 0.66, y: 0.26, r: 0.3, color: "rgba(103, 229, 143, 0.12)" },
+      { x: 0.48, y: 0.48, r: 0.42, color: "rgba(127, 178, 255, 0.13)" },
+      { x: 0.78, y: 0.76, r: 0.24, color: "rgba(246, 196, 81, 0.1)" }
+    ];
+
+    function createBackgroundStars(count) {
+      return Array.from({ length: count }, (_, index) => {
+        const seed = hashNumber(`star-${index}`);
+        return {
+          x: pseudo(seed),
+          y: pseudo(seed + 17),
+          r: 0.45 + pseudo(seed + 31) * 1.8,
+          alpha: 0.22 + pseudo(seed + 43) * 0.72,
+          twinkle: 0.5 + pseudo(seed + 59) * 1.8
+        };
+      });
+    }
+
+    function hashNumber(value) {
+      let hash = 2166136261;
+      for (let i = 0; i < value.length; i += 1) {
+        hash ^= value.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      return hash >>> 0;
+    }
+
+    function pseudo(seed) {
+      const x = Math.sin(seed * 12.9898) * 43758.5453;
+      return x - Math.floor(x);
+    }
+
+    function resizeCanvas() {
+      state.dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+      state.width = window.innerWidth;
+      state.height = window.innerHeight;
+      canvas.width = Math.floor(state.width * state.dpr);
+      canvas.height = Math.floor(state.height * state.dpr);
+      canvas.style.width = `${state.width}px`;
+      canvas.style.height = `${state.height}px`;
+      ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+      if (state.view.targetOffsetX === 0 && state.view.targetOffsetY === 0) {
+        focusNode(state.selectedId, { immediate: true, zoom: preferredZoom() });
+      }
+    }
+
+    function preferredZoom() {
+      if (state.width < 720) return 0.72;
+      if (state.width < 1100) return 0.78;
+      return 0.92;
+    }
+
+    function computeNebulaLayout() {
+      const centers = {
+        "魏": { x: -340, y: -70 },
+        "蜀": { x: 250, y: -120 },
+        "吴": { x: 220, y: 240 },
+        "群雄": { x: -260, y: 250 },
+        "汉室": { x: -30, y: -330 }
+      };
+      const byCategory = groupBy(nodes, "category");
+      Object.entries(byCategory).forEach(([category, group]) => {
+        const center = centers[category] || { x: 0, y: 0 };
+        group
+          .sort((a, b) => b.importance - a.importance)
+          .forEach((node, index) => {
+            const seed = hashNumber(node.id);
+            if (node.level === "核心") {
+              node.tx = center.x * 0.82 + (pseudo(seed) - 0.5) * 72;
+              node.ty = center.y * 0.82 + (pseudo(seed + 4) - 0.5) * 72;
+              return;
+            }
+            const angle = index * 2.399963 + pseudo(seed) * 0.8;
+            const ring = 92 + Math.floor(index / 7) * 82 + pseudo(seed + 9) * 52;
+            const stretch = category === "汉室" ? 0.72 : 1;
+            node.tx = center.x + Math.cos(angle) * ring * stretch + (pseudo(seed + 13) - 0.5) * 40;
+            node.ty = center.y + Math.sin(angle) * ring + (pseudo(seed + 21) - 0.5) * 40;
+          });
+      });
+    }
+
+    function computeLayeredLayout() {
+      const sectors = {
+        "魏": { start: -2.92, end: -1.18 },
+        "蜀": { start: -0.9, end: 0.42 },
+        "吴": { start: 0.68, end: 1.78 },
+        "群雄": { start: 2.0, end: 3.38 },
+        "汉室": { start: 3.56, end: 4.38 }
+      };
+      const ringByLevel = {
+        "核心": 110,
+        "主要": 250,
+        "重要": 390,
+        "次要": 530
+      };
+      const byCategory = groupBy(nodes, "category");
+      Object.entries(byCategory).forEach(([category, group]) => {
+        const sector = sectors[category] || { start: 0, end: Math.PI * 2 };
+        const sorted = group.slice().sort((a, b) => b.importance - a.importance);
+        sorted.forEach((node, index) => {
+          const levelPeers = sorted.filter((item) => item.level === node.level);
+          const peerIndex = levelPeers.findIndex((item) => item.id === node.id);
+          const t = levelPeers.length <= 1 ? 0.5 : peerIndex / (levelPeers.length - 1);
+          const angle = sector.start + (sector.end - sector.start) * t + (pseudo(hashNumber(node.id) + 7) - 0.5) * 0.12;
+          const radius = (ringByLevel[node.level] || 460) + (pseudo(hashNumber(node.id) + 11) - 0.5) * 34;
+          node.tx = Math.cos(angle) * radius;
+          node.ty = Math.sin(angle) * radius;
+          if (node.id === "caocao") {
+            node.tx = -80;
+            node.ty = -22;
+          }
+          if (node.id === "liubei") {
+            node.tx = 94;
+            node.ty = -24;
+          }
+          if (node.id === "sunquan") {
+            node.tx = 8;
+            node.ty = 105;
+          }
+        });
+      });
+    }
+
+    function groupBy(items, key) {
+      return items.reduce((acc, item) => {
+        const value = item[key] || "其他";
+        if (!acc[value]) acc[value] = [];
+        acc[value].push(item);
+        return acc;
+      }, {});
+    }
+
+    function applyLayout(immediate = false) {
+      if (state.layout === "nebula") {
+        computeNebulaLayout();
+      } else {
+        computeLayeredLayout();
+      }
+      if (immediate) {
+        nodes.forEach((node) => {
+          node.x = node.tx;
+          node.y = node.ty;
+        });
+      }
+    }
+
+    function isNodeVisible(node) {
+      const matchesFilters =
+        (state.filters.category === "all" || node.category === state.filters.category) &&
+        (state.filters.role === "all" || node.role === state.filters.role) &&
+        (state.filters.level === "all" || node.level === state.filters.level);
+      const matchesQuery = !state.query || node.searchText.includes(state.query);
+      return matchesFilters && matchesQuery;
+    }
+
+    function updateVisibility() {
+      state.visibleNodeIds.clear();
+      nodes.forEach((node) => {
+        node.visible = isNodeVisible(node);
+        if (node.visible) state.visibleNodeIds.add(node.id);
+      });
+      const visibleEdges = edges.filter((edge) => edge.sourceNode.visible && edge.targetNode.visible);
+      nodeCount.textContent = `${state.visibleNodeIds.size} 人物`;
+      edgeCount.textContent = `${visibleEdges.length} 关系`;
+      renderImportantList();
+      renderSearchResults();
+    }
+
+    function renderImportantList() {
+      const list = nodes
+        .filter((node) => node.visible)
+        .sort((a, b) => b.importance - a.importance || b.degree - a.degree)
+        .slice(0, 14);
+      importantList.innerHTML = "";
+      list.forEach((node) => {
+        const button = document.createElement("button");
+        button.className = "node-pill";
+        button.type = "button";
+        button.innerHTML = `
+          <span class="color-dot" style="color:${palette[node.category] || "#fff"}"></span>
+          <strong>${escapeHtml(node.name)}</strong>
+          <span>${node.degree}</span>
+        `;
+        button.addEventListener("click", () => selectAndFocus(node.id, { reveal: true, zoom: 1.08 }));
+        importantList.appendChild(button);
+      });
+    }
+
+    function renderSearchResults() {
+      const query = searchInput.value.trim().toLowerCase();
+      if (!query) {
+        searchResults.hidden = true;
+        searchResults.innerHTML = "";
+        return;
+      }
+      const results = nodes
+        .map((node) => ({
+          node,
+          score: scoreNode(node, query)
+        }))
+        .filter((item) => item.score > 0)
+        .sort((a, b) => b.score - a.score || b.node.importance - a.node.importance)
+        .slice(0, 10);
+
+      searchResults.innerHTML = "";
+      if (results.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "result-item";
+        empty.textContent = "没有匹配的人物";
+        searchResults.appendChild(empty);
+        searchResults.hidden = false;
+        return;
+      }
+      results.forEach(({ node }) => {
+        const button = document.createElement("button");
+        button.className = "result-item";
+        button.type = "button";
+        button.innerHTML = `
+          <span class="result-name">
+            ${escapeHtml(node.name)}
+            <span class="result-meta">${escapeHtml([node.aliasText, node.office].filter(Boolean).join(" · "))}</span>
+          </span>
+          <span class="result-badge">${escapeHtml(node.category)} · ${escapeHtml(node.role)}</span>
+        `;
+        button.addEventListener("click", () => {
+          state.query = query;
+          selectAndFocus(node.id, { reveal: true, zoom: 1.18 });
+          searchResults.hidden = true;
+        });
+        searchResults.appendChild(button);
+      });
+      searchResults.hidden = false;
+    }
+
+    function scoreNode(node, query) {
+      let score = 0;
+      if (node.name.toLowerCase().includes(query)) score += 100;
+      if (node.aliasText.toLowerCase().includes(query)) score += 65;
+      if ((node.office || "").toLowerCase().includes(query)) score += 45;
+      if (node.category.toLowerCase().includes(query)) score += 25;
+      if (node.role.toLowerCase().includes(query)) score += 25;
+      if (node.level.toLowerCase().includes(query)) score += 18;
+      if (node.searchText.includes(query)) score += 8;
+      return score > 0 ? score + node.importance * 0.2 : 0;
+    }
+
+    function selectAndFocus(id, options = {}) {
+      const node = nodeById.get(id);
+      if (!node) return;
+      if (options.reveal && !isNodeVisible(node)) {
+        state.filters = { category: "all", role: "all", level: "all" };
+        syncFilterButtons();
+        state.query = searchInput.value.trim().toLowerCase();
+        if (state.query && !node.searchText.includes(state.query)) {
+          state.query = "";
+          searchInput.value = "";
+        }
+        updateVisibility();
+      }
+      state.selectedId = id;
+      renderDetail(node);
+      focusNode(id, options);
+    }
+
+    function focusNode(id, options = {}) {
+      const node = nodeById.get(id);
+      if (!node) return;
+      const zoom = options.zoom || preferredZoom();
+      const cos = Math.cos(state.view.rotation);
+      const sin = Math.sin(state.view.rotation);
+      const rx = node.x * cos - node.y * sin;
+      const ry = node.x * sin + node.y * cos;
+      state.view.targetZoom = zoom;
+      state.view.targetOffsetX = -rx * zoom;
+      state.view.targetOffsetY = -ry * zoom + (state.width < 1100 ? -36 : 10);
+      if (options.immediate) {
+        state.view.zoom = state.view.targetZoom;
+        state.view.offsetX = state.view.targetOffsetX;
+        state.view.offsetY = state.view.targetOffsetY;
+      }
+    }
+
+    function renderDetail(node) {
+      const relations = edges
+        .filter((edge) => edge.source === node.id || edge.target === node.id)
+        .sort((a, b) => {
+          const otherA = a.source === node.id ? a.targetNode : a.sourceNode;
+          const otherB = b.source === node.id ? b.targetNode : b.sourceNode;
+          return otherB.importance - otherA.importance;
+        });
+      detailPanel.innerHTML = `
+        <div class="detail-head">
+          <div class="detail-kicker" style="color:${palette[node.category] || "#dfe7ff"}">
+            <span class="color-dot"></span>
+            <span>${escapeHtml(node.category)} · ${escapeHtml(node.level)} · ${escapeHtml(node.role)}</span>
+          </div>
+          <h2>${escapeHtml(node.name)}</h2>
+          <div class="detail-alias">${escapeHtml(node.aliasText || "无别名")}</div>
+        </div>
+        <div class="detail-body">
+          <dl class="info-grid">
+            <div class="info-row">
+              <dt>官职</dt>
+              <dd>${escapeHtml(node.office || "未载")}</dd>
+            </div>
+            <div class="info-row">
+              <dt>分类</dt>
+              <dd>${escapeHtml(node.category)} / ${escapeHtml(node.level)} / ${escapeHtml(node.role)}</dd>
+            </div>
+            <div class="info-row">
+              <dt>简介</dt>
+              <dd>${escapeHtml(node.bio)}</dd>
+            </div>
+          </dl>
+          <h3>主要事件</h3>
+          <ul class="event-list">
+            ${(node.events || []).map((event) => `<li>${escapeHtml(event)}</li>`).join("")}
+          </ul>
+          <h3>主要关系</h3>
+          <ul class="relation-list">
+            ${relations.slice(0, 16).map((edge) => {
+              const other = edge.source === node.id ? edge.targetNode : edge.sourceNode;
+              return `
+                <li>
+                  <button type="button" data-focus-node="${escapeHtml(other.id)}">
+                    <span class="relation-title">
+                      <span>${escapeHtml(other.name)}</span>
+                      <span>${escapeHtml(edge.relation)}</span>
+                    </span>
+                    ${escapeHtml(edge.event || edge.description || "")}
+                  </button>
+                </li>
+              `;
+            }).join("")}
+          </ul>
+        </div>
+      `;
+      detailPanel.querySelectorAll("[data-focus-node]").forEach((button) => {
+        button.addEventListener("click", () => selectAndFocus(button.dataset.focusNode, { reveal: true, zoom: 1.12 }));
+      });
+    }
+
+    function renderEmptyDetail() {
+      detailPanel.innerHTML = `<div class="empty-state">选择一颗星辰后，人物官职、事件与关系会在这里展开。</div>`;
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function draw(time) {
+      const delta = Math.min(34, time - state.lastTime);
+      state.lastTime = time;
+      const view = state.view;
+
+      if (state.rotating && !state.pointer.active) {
+        view.targetRotation += delta * 0.000035;
+      }
+      view.zoom += (view.targetZoom - view.zoom) * 0.1;
+      view.offsetX += (view.targetOffsetX - view.offsetX) * 0.1;
+      view.offsetY += (view.targetOffsetY - view.offsetY) * 0.1;
+      view.rotation += angleDelta(view.rotation, view.targetRotation) * 0.08;
+
+      nodes.forEach((node) => {
+        node.x += (node.tx - node.x) * 0.08;
+        node.y += (node.ty - node.y) * 0.08;
+      });
+
+      drawBackground(time);
+      drawEdges();
+      drawNodes(time);
+      requestAnimationFrame(draw);
+    }
+
+    function angleDelta(current, target) {
+      let delta = target - current;
+      while (delta > Math.PI) delta -= Math.PI * 2;
+      while (delta < -Math.PI) delta += Math.PI * 2;
+      return delta;
+    }
+
+    function drawBackground(time) {
+      ctx.clearRect(0, 0, state.width, state.height);
+      const base = ctx.createLinearGradient(0, 0, state.width, state.height);
+      base.addColorStop(0, "#02030a");
+      base.addColorStop(0.45, "#071124");
+      base.addColorStop(1, "#03050d");
+      ctx.fillStyle = base;
+      ctx.fillRect(0, 0, state.width, state.height);
+
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      nebulaClouds.forEach((cloud) => {
+        const radius = Math.max(state.width, state.height) * cloud.r;
+        const gradient = ctx.createRadialGradient(
+          state.width * cloud.x,
+          state.height * cloud.y,
+          0,
+          state.width * cloud.x,
+          state.height * cloud.y,
+          radius
+        );
+        gradient.addColorStop(0, cloud.color);
+        gradient.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, state.width, state.height);
+      });
+      ctx.restore();
+
+      ctx.save();
+      backgroundStars.forEach((star, index) => {
+        const drift = state.view.rotation * (8 + (index % 7));
+        const x = (star.x * state.width + Math.cos(drift + index) * 8) % state.width;
+        const y = (star.y * state.height + Math.sin(drift * 0.7 + index) * 6) % state.height;
+        const pulse = 0.65 + Math.sin(time * 0.001 * star.twinkle + index) * 0.35;
+        ctx.globalAlpha = star.alpha * pulse;
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(x < 0 ? x + state.width : x, y < 0 ? y + state.height : y, star.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+    }
+
+    function worldToScreen(x, y) {
+      const cos = Math.cos(state.view.rotation);
+      const sin = Math.sin(state.view.rotation);
+      return {
+        x: state.width / 2 + state.view.offsetX + (x * cos - y * sin) * state.view.zoom,
+        y: state.height / 2 + state.view.offsetY + (x * sin + y * cos) * state.view.zoom
+      };
+    }
+
+    function screenToWorld(x, y) {
+      const px = (x - state.width / 2 - state.view.offsetX) / state.view.zoom;
+      const py = (y - state.height / 2 - state.view.offsetY) / state.view.zoom;
+      const cos = Math.cos(-state.view.rotation);
+      const sin = Math.sin(-state.view.rotation);
+      return {
+        x: px * cos - py * sin,
+        y: px * sin + py * cos
+      };
+    }
+
+    function drawEdges() {
+      const selected = state.selectedId;
+      const hovered = state.hoveredId;
+      ctx.save();
+      ctx.lineCap = "round";
+      edges.forEach((edge) => {
+        if (!edge.sourceNode.visible || !edge.targetNode.visible) return;
+        const a = worldToScreen(edge.sourceNode.x, edge.sourceNode.y);
+        const b = worldToScreen(edge.targetNode.x, edge.targetNode.y);
+        const connected = edge.source === selected || edge.target === selected;
+        const hoverConnected = edge.source === hovered || edge.target === hovered;
+        const alpha = connected ? 0.66 : hoverConnected ? 0.45 : 0.14;
+        const width = connected ? 1.75 : hoverConnected ? 1.35 : 0.9;
+        const gradient = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
+        gradient.addColorStop(0, toRgba(palette[edge.sourceNode.category], alpha));
+        gradient.addColorStop(1, toRgba(palette[edge.targetNode.category], alpha));
+        ctx.strokeStyle = gradient;
+        ctx.lineWidth = width;
+        ctx.shadowBlur = connected || hoverConnected ? 15 : 8;
+        ctx.shadowColor = connected ? "rgba(255,245,187,0.55)" : "rgba(149,183,255,0.22)";
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        const mx = (a.x + b.x) / 2;
+        const my = (a.y + b.y) / 2;
+        const curve = Math.min(90, Math.hypot(a.x - b.x, a.y - b.y) * 0.12);
+        ctx.quadraticCurveTo(mx + (b.y - a.y) * 0.02, my - (b.x - a.x) * 0.02 - curve * 0.08, b.x, b.y);
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+
+    function drawNodes(time) {
+      const selected = state.selectedId;
+      const hovered = state.hoveredId;
+      ctx.save();
+      nodes
+        .filter((node) => node.visible)
+        .sort((a, b) => a.importance - b.importance)
+        .forEach((node) => {
+          const point = worldToScreen(node.x, node.y);
+          const color = palette[node.category] || "#dfe7ff";
+          const pulse = 1 + Math.sin(time * 0.002 + node.index) * 0.055;
+          const focused = node.id === selected;
+          const hoveredNode = node.id === hovered;
+          const radius = Math.max(3.4, Math.min(24, node.radius * Math.sqrt(state.view.zoom) * pulse));
+          node.sx = point.x;
+          node.sy = point.y;
+          node.sr = radius;
+
+          ctx.save();
+          ctx.globalCompositeOperation = "screen";
+          const glow = ctx.createRadialGradient(point.x, point.y, 0, point.x, point.y, radius * (focused ? 4.4 : hoveredNode ? 3.6 : 3));
+          glow.addColorStop(0, focused ? "rgba(255,248,205,0.95)" : toRgba(color, 0.9));
+          glow.addColorStop(0.32, toRgba(color, focused ? 0.42 : 0.28));
+          glow.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(point.x, point.y, radius * (focused ? 4.4 : hoveredNode ? 3.6 : 3), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          ctx.save();
+          const core = ctx.createRadialGradient(point.x - radius * 0.25, point.y - radius * 0.3, 0, point.x, point.y, radius);
+          core.addColorStop(0, "#ffffff");
+          core.addColorStop(0.32, focused ? "#fff5bb" : "#eaf2ff");
+          core.addColorStop(1, color);
+          ctx.fillStyle = core;
+          ctx.shadowBlur = focused ? 24 : node.level === "核心" ? 18 : 10;
+          ctx.shadowColor = focused ? "rgba(255,245,187,0.95)" : toRgba(color, 0.7);
+          ctx.beginPath();
+          ctx.arc(point.x, point.y, radius, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (focused || hoveredNode || node.level === "核心") {
+            ctx.lineWidth = focused ? 2 : 1;
+            ctx.strokeStyle = focused ? "rgba(255,245,187,0.92)" : toRgba(color, 0.65);
+            ctx.beginPath();
+            ctx.arc(point.x, point.y, radius + (focused ? 8 : 5), 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          if (focused || hoveredNode || node.level === "核心" || (state.view.zoom > 1.05 && node.importance > 8)) {
+            drawLabel(node, point, radius, focused || hoveredNode);
+          }
+        });
+      ctx.restore();
+    }
+
+    function drawLabel(node, point, radius, prominent) {
+      ctx.save();
+      ctx.font = `${prominent ? 13 : 12}px Inter, "PingFang SC", sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      const y = point.y + radius + 9;
+      const metrics = ctx.measureText(node.name);
+      const padding = 7;
+      ctx.fillStyle = prominent ? "rgba(5, 9, 19, 0.72)" : "rgba(5, 9, 19, 0.45)";
+      roundRect(ctx, point.x - metrics.width / 2 - padding, y - 3, metrics.width + padding * 2, 22, 6);
+      ctx.fill();
+      ctx.fillStyle = prominent ? "#fff5bf" : "#e4ebff";
+      ctx.shadowBlur = 10;
+      ctx.shadowColor = "rgba(0,0,0,0.9)";
+      ctx.fillText(node.name, point.x, y);
+      ctx.restore();
+    }
+
+    function roundRect(context, x, y, width, height, radius) {
+      context.beginPath();
+      context.moveTo(x + radius, y);
+      context.arcTo(x + width, y, x + width, y + height, radius);
+      context.arcTo(x + width, y + height, x, y + height, radius);
+      context.arcTo(x, y + height, x, y, radius);
+      context.arcTo(x, y, x + width, y, radius);
+      context.closePath();
+    }
+
+    function toRgba(hex, alpha) {
+      const clean = hex.replace("#", "");
+      const value = parseInt(clean.length === 3 ? clean.split("").map((char) => char + char).join("") : clean, 16);
+      const r = (value >> 16) & 255;
+      const g = (value >> 8) & 255;
+      const b = value & 255;
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function findNodeAt(x, y) {
+      let best = null;
+      let bestDistance = Infinity;
+      nodes.forEach((node) => {
+        if (!node.visible) return;
+        const distance = Math.hypot(node.sx - x, node.sy - y);
+        const threshold = Math.max(12, node.sr + 8);
+        if (distance <= threshold && distance < bestDistance) {
+          best = node;
+          bestDistance = distance;
+        }
+      });
+      return best;
+    }
+
+    function handlePointerDown(event) {
+      canvas.setPointerCapture(event.pointerId);
+      canvas.classList.add("is-dragging");
+      state.pointer.active = true;
+      state.pointer.moved = false;
+      state.pointer.startX = event.clientX;
+      state.pointer.startY = event.clientY;
+      state.pointer.lastX = event.clientX;
+      state.pointer.lastY = event.clientY;
+    }
+
+    function handlePointerMove(event) {
+      const hovered = findNodeAt(event.clientX, event.clientY);
+      state.hoveredId = hovered ? hovered.id : null;
+      canvas.style.cursor = state.pointer.active ? "grabbing" : hovered ? "pointer" : "grab";
+      if (!state.pointer.active) return;
+
+      const dx = event.clientX - state.pointer.lastX;
+      const dy = event.clientY - state.pointer.lastY;
+      if (Math.hypot(event.clientX - state.pointer.startX, event.clientY - state.pointer.startY) > 4) {
+        state.pointer.moved = true;
+      }
+      if (state.dragMode === "rotate") {
+        state.view.targetRotation += dx * 0.006;
+        state.view.targetOffsetY += dy * 0.35;
+      } else {
+        state.view.targetOffsetX += dx;
+        state.view.targetOffsetY += dy;
+      }
+      state.pointer.lastX = event.clientX;
+      state.pointer.lastY = event.clientY;
+    }
+
+    function handlePointerUp(event) {
+      canvas.releasePointerCapture(event.pointerId);
+      canvas.classList.remove("is-dragging");
+      const clickedNode = findNodeAt(event.clientX, event.clientY);
+      if (!state.pointer.moved && clickedNode) {
+        selectAndFocus(clickedNode.id, { zoom: Math.max(state.view.targetZoom, 1.06) });
+      }
+      state.pointer.active = false;
+    }
+
+    function handleWheel(event) {
+      event.preventDefault();
+      const before = screenToWorld(event.clientX, event.clientY);
+      const factor = Math.exp(-event.deltaY * 0.0012);
+      const nextZoom = Math.max(0.34, Math.min(2.4, state.view.targetZoom * factor));
+      state.view.targetZoom = nextZoom;
+      const afterScreen = worldToScreen(before.x, before.y);
+      state.view.targetOffsetX += event.clientX - afterScreen.x;
+      state.view.targetOffsetY += event.clientY - afterScreen.y;
+    }
+
+    function syncFilterButtons() {
+      document.querySelectorAll(".filter-group").forEach((group) => {
+        const key = group.dataset.filterGroup;
+        group.querySelectorAll(".chip").forEach((button) => {
+          button.classList.toggle("is-active", button.dataset.filterValue === state.filters[key]);
+        });
+      });
+    }
+
+    function resetAll() {
+      state.filters = { category: "all", role: "all", level: "all" };
+      state.query = "";
+      searchInput.value = "";
+      searchResults.hidden = true;
+      syncFilterButtons();
+      updateVisibility();
+      selectAndFocus("caocao", { reveal: false, zoom: preferredZoom() });
+    }
+
+    function bindEvents() {
+      window.addEventListener("resize", resizeCanvas);
+      canvas.addEventListener("pointerdown", handlePointerDown);
+      canvas.addEventListener("pointermove", handlePointerMove);
+      canvas.addEventListener("pointerup", handlePointerUp);
+      canvas.addEventListener("pointercancel", handlePointerUp);
+      canvas.addEventListener("wheel", handleWheel, { passive: false });
+
+      searchInput.addEventListener("input", () => {
+        state.query = searchInput.value.trim().toLowerCase();
+        updateVisibility();
+      });
+      searchInput.addEventListener("focus", renderSearchResults);
+      document.addEventListener("click", (event) => {
+        if (!event.target.closest(".search-wrap")) {
+          searchResults.hidden = true;
+        }
+      });
+
+      document.querySelectorAll(".filter-group .chip").forEach((button) => {
+        button.addEventListener("click", () => {
+          const group = button.closest(".filter-group");
+          const key = group.dataset.filterGroup;
+          state.filters[key] = button.dataset.filterValue;
+          syncFilterButtons();
+          updateVisibility();
+        });
+      });
+
+      showAllBtn.addEventListener("click", resetAll);
+      rotateBtn.addEventListener("click", () => {
+        state.rotating = !state.rotating;
+        rotateBtn.textContent = state.rotating ? "停止旋转" : "开始旋转";
+        rotateBtn.classList.toggle("is-active", state.rotating);
+      });
+      dragModeBtn.addEventListener("click", () => {
+        state.dragMode = state.dragMode === "pan" ? "rotate" : "pan";
+        dragModeBtn.textContent = state.dragMode === "pan" ? "移动视图" : "旋转视图";
+        dragModeBtn.classList.toggle("is-active", state.dragMode === "rotate");
+      });
+      layoutBtn.addEventListener("click", () => {
+        state.layout = state.layout === "nebula" ? "layered" : "nebula";
+        layoutBtn.textContent = state.layout === "nebula" ? "分层布局" : "星云布局";
+        applyLayout(false);
+        selectAndFocus(state.selectedId, { zoom: state.view.targetZoom });
+      });
+    }
+
+    function init() {
+      applyLayout(true);
+      renderEmptyDetail();
+      bindEvents();
+      updateVisibility();
+      resizeCanvas();
+      selectAndFocus("caocao", { immediate: true, zoom: preferredZoom() });
+      requestAnimationFrame(draw);
+    }
+
+    init();
+  </script>
+</body>
+</html>
