@@ -1,0 +1,7 @@
+.DS_Store
+
+# Local duplicate bundle used for manual upload.
+github-upload/
+
+# Local Codex skill draft, not part of this static site.
+doc-to-ppt-prd.skill.md
